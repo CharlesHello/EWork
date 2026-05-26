@@ -1,1 +1,4424 @@
+<!DOCTYPE html>
+<!-- saved from url=(0223)https://static.coze.site/7626188321278001418-data_volume/files/%E6%89%80%E6%9C%89%E5%AF%B9%E8%AF%9D/EWork/frontend/workspace.html?sign=1782228925-35577d181f-0-36f56cece6c2874ab6f0bd119baeb7ab3d05f2e6609009996bf74bdc4fdce589 -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EWork 工作台</title>
+    <style>
+        /* ========== 基础重置 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            /* 配色 */
+            --bg: #f5f7fa;
+            --white: #ffffff;
+            --hover: #eef1f7;
+            --text-primary: #1a2138;
+            --text-secondary: #4b5568;
+            --text-muted: #8c95a8;
+            --primary: #4f6ef7;
+            --green: #10b981;
+            --red: #ef4444;
+            --orange: #f59e0b;
+            --purple: #8b5cf6;
+            --border: #e5e9f0;
+            --border-light: #f0f2f5;
+            --shadow: rgba(0,0,0,0.05);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 13px;
+            color: var(--text-primary);
+            background: var(--bg);
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        /* ========== 整体布局 ========== */
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* ========== 侧边栏 ========== */
+        .sidebar {
+            width: 54px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 12px 0;
+            position: relative;
+            z-index: 300;
+        }
+        
+        .sidebar-item {
+            width: 54px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+        
+        .sidebar-item:hover {
+            background: var(--hover);
+            color: var(--text-primary);
+        }
+        
+        .sidebar-item.active {
+            color: var(--primary);
+        }
+        
+        .sidebar-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            bottom: 8px;
+            width: 3px;
+            background: var(--primary);
+            border-radius: 0 2px 2px 0;
+        }
+        
+        .sidebar-item .icon {
+            font-size: 20px;
+        }
+        
+        .sidebar-item .badge {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            background: var(--red);
+            color: white;
+            font-size: 10px;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        /* Tooltip */
+        .sidebar-item::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 60px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--text-primary);
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .sidebar-item:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .sidebar-spacer {
+            flex: 1;
+        }
+        
+        .sidebar-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 10px;
+        }
+        
+        .sidebar-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 0 auto;
+            cursor: pointer;
+        }
+        
+        /* ========== 主内容区 ========== */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* ========== 意图指令栏 ========== */
+        .intent-bar {
+            height: 56px;
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+        
+        .intent-greeting {
+            font-size: 15px;
+            color: var(--text-primary);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .intent-greeting span {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        
+        .intent-search {
+            flex: 1;
+            max-width: 600px;
+            position: relative;
+        }
+        
+        .intent-search input {
+            width: 100%;
+            height: 38px;
+            border: 1px solid var(--border);
+            border-radius: 19px;
+            padding: 0 44px 0 16px;
+            font-size: 13px;
+            background: var(--bg);
+            transition: all 0.2s;
+        }
+        
+        .intent-search input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.1);
+        }
+        
+        .intent-search input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .intent-search .search-btn {
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .intent-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .intent-action-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            position: relative;
+            transition: all 0.2s;
+        }
+        
+        .intent-action-btn:hover {
+            background: var(--hover);
+            color: var(--text-primary);
+        }
+        
+        .intent-action-btn .icon {
+            font-size: 18px;
+        }
+        
+        .intent-action-btn .dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: var(--red);
+            border-radius: 50%;
+        }
+        
+        .kbd {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            margin-left: 8px;
+        }
+        
+        /* ========== 内容区域 ========== */
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        .view-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .view {
+            display: none;
+        }
+        
+        .view.active {
+            display: block;
+        }
+        
+        /* ========== 统计卡片 ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 1px 3px var(--shadow);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .stat-icon.red { background: rgba(239, 68, 68, 0.1); }
+        .stat-icon.yellow { background: rgba(245, 158, 11, 0.1); }
+        .stat-icon.green { background: rgba(16, 185, 129, 0.1); }
+        .stat-icon.blue { background: rgba(79, 110, 247, 0.1); }
+        
+        .stat-content {
+            flex: 1;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .stat-value.red { color: var(--red); }
+        .stat-value.yellow { color: var(--orange); }
+        .stat-value.green { color: var(--green); }
+        .stat-value.blue { color: var(--primary); }
+        
+        .stat-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        .stat-desc.alert { color: var(--red); }
+        
+        /* ========== 工作列表 ========== */
+        .section {
+            background: var(--white);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+        
+        .section-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        
+        .task-list {
+            padding: 8px 0;
+        }
+        
+        .task-item {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .task-item:hover {
+            background: var(--hover);
+        }
+        
+        .task-priority {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .task-priority.red { background: var(--red); }
+        .task-priority.yellow { background: var(--orange); }
+        .task-priority.blue { background: var(--primary); }
+        .task-priority.green { background: var(--green); }
+        
+        .task-content {
+            flex: 1;
+        }
+        
+        .task-title {
+            font-size: 13px;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .task-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        .task-meta .tag {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            margin-right: 4px;
+        }
+        
+        .tag-overdue {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--red);
+        }
+        
+        .tag-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--orange);
+        }
+        
+        .tag-info {
+            background: rgba(79, 110, 247, 0.1);
+            color: var(--primary);
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .task-btn {
+            padding: 4px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--white);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+        
+        .task-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .task-btn.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .task-btn.primary:hover {
+            background: #3d5ce5;
+        }
+        
+        .task-btn.danger {
+            border-color: var(--red);
+            color: var(--red);
+        }
+        
+        .task-btn.danger:hover {
+            background: var(--red);
+            color: white;
+        }
+        
+        /* ========== 今日日程 ========== */
+        .schedule-bar {
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .schedule-bar .icon {
+            font-size: 16px;
+        }
+        
+        .schedule-bar .text {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .schedule-bar .events {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        /* ========== 全息驾驶舱 ========== */
+        .cockpit-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .cockpit-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .role-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: var(--border);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .toggle-switch.active {
+            background: var(--primary);
+        }
+        
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            background: var(--white);
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        
+        .breadcrumb-item {
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .breadcrumb-item:hover {
+            color: var(--primary);
+        }
+        
+        .breadcrumb-item.active {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .breadcrumb-sep {
+            color: var(--border);
+        }
+        
+        .depth-indicator {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .time-selector {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+        
+        .time-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+        
+        .time-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .time-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        /* KPI 卡片 */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .kpi-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+        
+        .kpi-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .kpi-change {
+            font-size: 11px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .kpi-change.up { color: var(--green); }
+        .kpi-change.down { color: var(--red); }
+        .kpi-change.warning { color: var(--orange); }
+        
+        /* 异常列表 */
+        .alert-list {
+            padding: 12px 0;
+        }
+        
+        .alert-item {
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid;
+        }
+        
+        .alert-item.red { border-color: var(--red); }
+        .alert-item.orange { border-color: var(--orange); }
+        .alert-item.blue { border-color: var(--primary); }
+        
+        .alert-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .alert-dot.red { background: var(--red); }
+        .alert-dot.orange { background: var(--orange); }
+        .alert-dot.blue { background: var(--primary); }
+        
+        .alert-content {
+            flex: 1;
+        }
+        
+        .alert-title {
+            font-size: 13px;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+        
+        .alert-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        /* 依赖链路 */
+        .chain {
+            padding: 16px;
+            font-size: 12px;
+        }
+        
+        .chain-node {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-left: 16px;
+            padding: 8px 0;
+            border-left: 2px solid var(--border);
+        }
+        
+        .chain-node:last-child {
+            border-left: none;
+        }
+        
+        .chain-marker {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            flex-shrink: 0;
+            margin-left: -11px;
+        }
+        
+        .chain-marker.orange { background: var(--orange); color: white; }
+        .chain-marker.blue { background: var(--primary); color: white; }
+        .chain-marker.green { background: var(--green); color: white; }
+        
+        .chain-text {
+            flex: 1;
+        }
+        
+        .chain-title {
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+        
+        .chain-sub {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+        
+        /* 模拟推演 */
+        .simulation-list {
+            padding: 8px 0;
+        }
+        
+        .simulation-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .simulation-item:hover {
+            background: var(--hover);
+        }
+        
+        .simulation-title {
+            font-size: 13px;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .simulation-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            background: var(--purple);
+            color: white;
+            border-radius: 4px;
+        }
+        
+        .simulation-result {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        
+        .simulation-result .highlight {
+            color: var(--green);
+            font-weight: 500;
+        }
+        
+        /* 团队网格 */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        
+        .team-card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 14px;
+            box-shadow: 0 1px 3px var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .team-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .team-info {
+            flex: 1;
+        }
+        
+        .team-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .team-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        .team-load {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .team-load.high { background: rgba(239, 68, 68, 0.1); color: var(--red); }
+        .team-load.medium { background: rgba(245, 158, 11, 0.1); color: var(--orange); }
+        .team-load.low { background: rgba(16, 185, 129, 0.1); color: var(--green); }
+        
+        /* 纯CSS柱状图 */
+        .chart-container {
+            padding: 16px;
+        }
+        
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+            height: 100px;
+            padding: 10px 0;
+        }
+        
+        .bar-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .bar {
+            width: 100%;
+            max-width: 40px;
+            background: linear-gradient(180deg, var(--primary), #7c93fa);
+            border-radius: 4px 4px 0 0;
+            transition: all 0.3s;
+        }
+        
+        .bar:hover {
+            background: linear-gradient(180deg, #3d5ce5, var(--primary));
+        }
+        
+        .bar-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        .bar-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        /* 缩放视图 */
+        .zoom-view {
+            display: none;
+        }
+        
+        .zoom-view.active {
+            display: block;
+        }
+        
+        .zoom-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+        
+        .zoom-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .zoom-card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .zoom-card-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        /* ========== 会议模式 ========== */
+        .meeting-header {
+            background: linear-gradient(135deg, var(--primary), #7c93fa);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .meeting-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .meeting-info {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .meeting-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: auto;
+        }
+        
+        .meeting-status .pulse {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        .agenda {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .agenda-item {
+            padding: 6px 12px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 16px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .agenda-item.done {
+            background: rgba(16, 185, 129, 0.3);
+        }
+        
+        .agenda-item.current {
+            background: white;
+            color: var(--primary);
+        }
+        
+        .meeting-materials {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .material-card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+        
+        .material-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .material-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: rgba(79, 110, 247, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        
+        .material-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .ai-notes {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 1px 3px var(--shadow);
+        }
+        
+        .ai-notes-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .ai-notes-header .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .ai-note-item {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .ai-note-item:last-child {
+            border-bottom: none;
+        }
+        
+        .ai-note-item::before {
+            content: '•';
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        /* ========== 智能副驾 ========== */
+        .assistant-panel {
+            width: 360px;
+            background: var(--white);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        
+        .assistant-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            padding: 0 12px;
+        }
+        
+        .assistant-tab {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .assistant-tab:hover {
+            color: var(--text-primary);
+        }
+        
+        .assistant-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .assistant-tab .count {
+            font-size: 10px;
+            background: var(--red);
+            color: white;
+            padding: 1px 5px;
+            border-radius: 8px;
+        }
+        
+        .assistant-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        
+        .assistant-tab-content {
+            display: none;
+        }
+        
+        .assistant-tab-content.active {
+            display: block;
+        }
+        
+        /* 副驾消息 */
+        .copilot-msg {
+            margin-bottom: 16px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .copilot-msg .msg-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .copilot-msg .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .copilot-msg .name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .copilot-msg .time {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+        
+        .copilot-msg .bubble {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 0 12px 12px 12px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+        
+        .copilot-msg .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        
+        .quick-btn {
+            padding: 6px 10px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+        
+        .quick-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(79, 110, 247, 0.05);
+        }
+        
+        /* 技能卡片 */
+        .skill-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .skill-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(79,110,247,0.1);
+            transform: translateY(-1px);
+        }
+        .skill-card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        /* 通知列表 */
+        .notif-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notif-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .notif-icon.success { background: rgba(16, 185, 129, 0.1); }
+        .notif-icon.warning { background: rgba(245, 158, 11, 0.1); }
+        .notif-icon.info { background: rgba(79, 110, 247, 0.1); }
+        
+        .notif-content {
+            flex: 1;
+        }
+        
+        .notif-title {
+            font-size: 12px;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+        
+        .notif-time {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        
+        /* 副驾输入区 */
+        .assistant-input {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .quick-prompts {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .prompt-chip {
+            padding: 4px 10px;
+            background: var(--bg);
+            border-radius: 12px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .prompt-chip:hover {
+            background: var(--hover);
+            color: var(--primary);
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .input-wrapper textarea {
+            flex: 1;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            resize: none;
+            min-height: 36px;
+            max-height: 80px;
+            font-family: inherit;
+        }
+        
+        .input-wrapper textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .send-btn:hover {
+            background: #3d5ce5;
+        }
+        
+        /* ========== 底部状态栏 ========== */
+        .status-bar {
+            height: 28px;
+            background: var(--white);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            font-size: 11px;
+            color: var(--text-muted);
+            gap: 16px;
+            flex-shrink: 0;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+        
+        .status-dot.green { background: var(--green); }
+        .status-dot.orange { background: var(--orange); }
+        
+        .status-spacer {
+            flex: 1;
+        }
+        
+        /* ========== 隐藏内容区 ========== */
+        .main-area.hidden {
+            display: none;
+        }
+        
+        .assistant-panel.hidden {
+            display: none;
+        }
+        
+        /* ========================================== */
+        /* ========== 侧边栏弹出面板样式 ========== */
+        /* ========================================== */
+        
+        /* 面板遮罩 */
+        .panel-overlay {
+            position: fixed;
+            top: 0;
+            left: 54px;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.1);
+            z-index: 199;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+        
+        .panel-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* 通用面板样式 */
+        .side-panel {
+            position: fixed;
+            top: 0;
+            left: 54px;
+            width: 380px;
+            height: 100vh;
+            background: var(--white);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 200;
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .side-panel.active {
+            pointer-events: auto;
+            transform: translateX(0);
+        }
+        
+        .panel-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        
+        .panel-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .panel-close {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        
+        .panel-close:hover {
+            background: var(--hover);
+            color: var(--text-primary);
+        }
+        
+        .panel-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+        
+        /* ========== 消息面板 ========== */
+        .message-panel {
+            width: 520px;
+        }
+        
+        .message-panel .panel-header {
+            padding: 12px 16px;
+        }
+        
+        .msg-search {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .msg-search input {
+            width: 100%;
+            height: 34px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 12px 0 32px;
+            font-size: 12px;
+            background: var(--bg);
+        }
+        
+        .msg-search input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+        }
+        
+        .msg-search {
+            position: relative;
+        }
+        
+        .msg-search-icon {
+            position: absolute;
+            left: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        .msg-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* 联系人列表 */
+        .contact-list {
+            width: 200px;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            background: var(--white);
+        }
+        
+        .contact-tabs {
+            display: flex;
+            padding: 8px;
+            gap: 4px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .contact-tab {
+            flex: 1;
+            padding: 6px 4px;
+            font-size: 11px;
+            text-align: center;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+        
+        .contact-tab:hover {
+            background: var(--hover);
+        }
+        
+        .contact-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .contact-items {
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            gap: 10px;
+        }
+        
+        .contact-item:hover {
+            background: var(--hover);
+        }
+        
+        .contact-item.active {
+            background: rgba(79, 110, 247, 0.1);
+        }
+        
+        .contact-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .contact-avatar .online-dot {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            background: var(--green);
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+        
+        .contact-avatar .offline-dot {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            background: var(--text-muted);
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+        
+        .contact-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .contact-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .contact-dept {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        
+        .contact-preview {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+        
+        .contact-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        
+        .contact-time {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        
+        .contact-unread {
+            min-width: 18px;
+            height: 18px;
+            background: var(--red);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 5px;
+        }
+        
+        /* 聊天窗口 */
+        .chat-window {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--white);
+        }
+        
+        .chat-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chat-header-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .chat-header-status {
+            font-size: 11px;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .chat-header-status::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--bg);
+        }
+        
+        .chat-date-divider {
+            text-align: center;
+            margin: 16px 0;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        .chat-msg {
+            margin-bottom: 12px;
+            display: flex;
+        }
+        
+        .chat-msg.me {
+            justify-content: flex-end;
+        }
+        
+        .chat-msg.other {
+            justify-content: flex-start;
+        }
+        
+        .chat-msg-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .chat-msg-content {
+            max-width: 70%;
+            margin: 0 8px;
+        }
+        
+        .chat-msg-bubble {
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .chat-msg.me .chat-msg-bubble {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .chat-msg.other .chat-msg-bubble {
+            background: var(--white);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chat-msg-time {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        .chat-msg.me .chat-msg-time {
+            text-align: right;
+        }
+        
+        .chat-input-area {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+            background: var(--white);
+        }
+        
+        .chat-tools {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .chat-tool-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        .chat-tool-btn:hover {
+            background: var(--hover);
+            color: var(--primary);
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        
+        .chat-input-wrapper textarea {
+            flex: 1;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            resize: none;
+            min-height: 40px;
+            max-height: 80px;
+            font-family: inherit;
+        }
+        
+        .chat-input-wrapper textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .chat-send-btn {
+            width: 70px;
+            height: 40px;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .chat-send-btn:hover {
+            background: #3d5ce5;
+        }
+        
+        /* ========== 审批面板 ========== */
+        .approval-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .approval-stat-card {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        .approval-stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .approval-stat-value.pending { color: var(--orange); }
+        .approval-stat-value.approved { color: var(--green); }
+        .approval-stat-value.rejected { color: var(--red); }
+        
+        .approval-stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        .approval-section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .approval-item {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .approval-item-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .approval-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .approval-user-info {
+            flex: 1;
+        }
+        
+        .approval-user-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .approval-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        .approval-type {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            background: rgba(79, 110, 247, 0.1);
+            color: var(--primary);
+            font-size: 11px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        
+        .approval-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+        
+        .approval-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .approval-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        
+        .approval-btn.approve {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--green);
+            color: var(--green);
+        }
+        
+        .approval-btn.approve:hover {
+            background: var(--green);
+            color: white;
+        }
+        
+        .approval-btn.reject {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--red);
+            color: var(--red);
+        }
+        
+        .approval-btn.reject:hover {
+            background: var(--red);
+            color: white;
+        }
+        
+        .approval-history-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .approval-history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .approval-history-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        
+        .approval-history-icon.approved {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--green);
+        }
+        
+        .approval-history-icon.rejected {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--red);
+        }
+        
+        .approval-history-content {
+            flex: 1;
+        }
+        
+        .approval-history-title {
+            font-size: 12px;
+            color: var(--text-primary);
+        }
+        
+        .approval-history-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        /* ========== 日程面板 ========== */
+        .schedule-date-header {
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .schedule-date-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .schedule-date-sub {
+            font-size: 12px;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+        
+        .schedule-timeline {
+            position: relative;
+            padding-left: 24px;
+        }
+        
+        .schedule-timeline::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+        
+        .schedule-item {
+            position: relative;
+            padding-bottom: 16px;
+        }
+        
+        .schedule-item::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 4px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--white);
+            border: 2px solid var(--primary);
+        }
+        
+        .schedule-item.urgent::before {
+            border-color: var(--red);
+            background: rgba(239, 68, 68, 0.1);
+        }
+        
+        .schedule-item.done::before {
+            border-color: var(--green);
+            background: var(--green);
+        }
+        
+        .schedule-item-content {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        
+        .schedule-item.urgent .schedule-item-content {
+            background: rgba(239, 68, 68, 0.05);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        
+        .schedule-item-time {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+        
+        .schedule-item.urgent .schedule-item-time {
+            color: var(--red);
+        }
+        
+        .schedule-item-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        
+        .schedule-item-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        .schedule-item-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .schedule-tomorrow-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        
+        .schedule-create-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg);
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .schedule-create-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(79, 110, 247, 0.05);
+        }
+        
+        /* ========== 知识库面板 ========== */
+        .kb-search {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        
+        .kb-search input {
+            width: 100%;
+            height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0 16px 0 40px;
+            font-size: 13px;
+            background: var(--bg);
+        }
+        
+        .kb-search input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+        }
+        
+        .kb-search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        
+        .kb-section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .kb-doc-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: var(--bg);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .kb-doc-item:hover {
+            background: var(--hover);
+        }
+        
+        .kb-doc-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .kb-doc-icon.pdf { background: rgba(239, 68, 68, 0.1); }
+        .kb-doc-icon.doc { background: rgba(79, 110, 247, 0.1); }
+        .kb-doc-icon.xlsx { background: rgba(16, 185, 129, 0.1); }
+        .kb-doc-icon.ppt { background: rgba(245, 158, 11, 0.1); }
+        
+        .kb-doc-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .kb-doc-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .kb-doc-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        
+        .kb-doc-star {
+            color: var(--orange);
+            font-size: 14px;
+        }
+        
+        .kb-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .kb-tag {
+            padding: 6px 12px;
+            background: var(--bg);
+            border-radius: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .kb-tag:hover {
+            background: var(--hover);
+            color: var(--primary);
+        }
+        
+        .kb-tag.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .kb-upload-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg);
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .kb-upload-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(79, 110, 247, 0.05);
+        }
+        
+        /* ========== AI技能引导样式 ========== */
+        
+        /* 新手引导卡片 */
+        .onboarding-card {
+            background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 16px;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .onboarding-card .onboarding-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .onboarding-card .onboarding-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 20px;
+            height: 20px;
+            border: none;
+            background: rgba(255,255,255,0.6);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+        
+        .onboarding-card .onboarding-close:hover {
+            background: rgba(255,255,255,0.9);
+            color: var(--text-primary);
+        }
+        
+        .onboarding-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        
+        .onboarding-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            padding: 10px;
+            background: var(--white);
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        
+        .onboarding-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        .onboarding-btn .skill-icon {
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+        
+        .onboarding-btn .skill-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .onboarding-btn .skill-desc {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        
+        /* 模板卡片 */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .template-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 8px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .template-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+        
+        .template-card .template-icon {
+            font-size: 24px;
+        }
+        
+        .template-card .template-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
+            text-align: center;
+        }
+        
+        /* 意图指令栏下拉建议 */
+        .intent-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            max-height: 240px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+        
+        .intent-suggestions.active {
+            display: block;
+        }
+        
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .suggestion-item:hover {
+            background: var(--hover);
+        }
+        
+        .suggestion-item .suggestion-icon {
+            font-size: 16px;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .suggestion-item .suggestion-text {
+            flex: 1;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+        
+        .suggestion-item .suggestion-text em {
+            color: var(--primary);
+            font-style: normal;
+            font-weight: 600;
+        }
+        
+        .suggestion-item .suggestion-tag {
+            font-size: 10px;
+            padding: 2px 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+        
+        /* 下拉建议滚动条 */
+        .intent-suggestions::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .intent-suggestions::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .intent-suggestions::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <nav class="sidebar">
+            <div class="sidebar-item active" data-tooltip="情境工作台" data-view="workbench">
+                <span class="icon">🏠</span>
+            </div>
+            <div class="sidebar-item" data-tooltip="全息驾驶舱" data-view="cockpit">
+                <span class="icon">📊</span>
+            </div>
+            <div class="sidebar-item" data-tooltip="会议模式" data-view="meeting">
+                <span class="icon">🎤</span>
+            </div>
+            <div class="sidebar-item" data-tooltip="消息" data-panel="message">
+                <span class="icon">💬</span>
+                <span class="badge">3</span>
+            </div>
+            <div class="sidebar-item" data-tooltip="审批" data-panel="approval">
+                <span class="icon">✅</span>
+                <span class="badge">2</span>
+            </div>
+            <div class="sidebar-item" data-tooltip="日程" data-panel="schedule">
+                <span class="icon">📅</span>
+            </div>
+            <div class="sidebar-item" data-tooltip="知识库" data-panel="knowledge">
+                <span class="icon">📚</span>
+            </div>
+            <div class="sidebar-spacer"></div>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-item" data-tooltip="设置">
+                <span class="icon">⚙️</span>
+            </div>
+            <div style="padding: 8px 0;">
+                <div class="sidebar-avatar">陈</div>
+            </div>
+        </nav>
 
+        <!-- 面板遮罩 -->
+        <div class="panel-overlay" id="panelOverlay"></div>
+
+        <!-- ========== 消息面板 ========== -->
+        <div class="side-panel message-panel" id="messagePanel">
+            <div class="panel-header">
+                <span class="panel-title">消息</span>
+                <button class="panel-close" onclick="closeAllPanels()">✕</button>
+            </div>
+            <div class="msg-search">
+                <span class="msg-search-icon">🔍</span>
+                <input type="text" placeholder="搜索联系人..." id="contactSearch">
+            </div>
+            <div class="msg-container">
+                <!-- 联系人列表 -->
+                <div class="contact-list">
+                    <div class="contact-tabs">
+                        <div class="contact-tab active" data-group="recent">最近</div>
+                        <div class="contact-tab" data-group="colleague">同事</div>
+                        <div class="contact-tab" data-group="group">群组</div>
+                    </div>
+                    <div class="contact-items" id="contactList">
+                        <!-- 联系人列表会通过JS渲染 -->
+                    </div>
+                </div>
+                <!-- 聊天窗口 -->
+                <div class="chat-window" id="chatWindow">
+                    <div class="chat-header">
+                        <div class="contact-avatar" id="chatAvatar" style="background: #4f6ef7;">张</div>
+                        <div>
+                            <div class="chat-header-name" id="chatName">张明远</div>
+                            <div class="chat-header-status">在线</div>
+                        </div>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- 聊天消息会通过JS渲染 -->
+                    </div>
+                    <div class="chat-input-area">
+                        <div class="chat-tools">
+                            <button class="chat-tool-btn" title="表情">😊</button>
+                            <button class="chat-tool-btn" title="附件">📎</button>
+                            <button class="chat-tool-btn" title="截图">🖼️</button>
+                        </div>
+                        <div class="chat-input-wrapper">
+                            <textarea id="chatInput" placeholder="输入消息..." rows="1"></textarea>
+                            <button class="chat-send-btn" onclick="sendChatMessage()">发送</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 审批面板 ========== -->
+        <div class="side-panel" id="approvalPanel">
+            <div class="panel-header">
+                <span class="panel-title">审批</span>
+                <button class="panel-close" onclick="closeAllPanels()">✕</button>
+            </div>
+            <div class="panel-body">
+                <!-- 审批统计 -->
+                <div class="approval-stats">
+                    <div class="approval-stat-card">
+                        <div class="approval-stat-value pending">2</div>
+                        <div class="approval-stat-label">待审批</div>
+                    </div>
+                    <div class="approval-stat-card">
+                        <div class="approval-stat-value approved">12</div>
+                        <div class="approval-stat-label">已通过</div>
+                    </div>
+                    <div class="approval-stat-card">
+                        <div class="approval-stat-value rejected">1</div>
+                        <div class="approval-stat-label">已驳回</div>
+                    </div>
+                </div>
+                
+                <!-- 待审批列表 -->
+                <div class="approval-section-title">⏳ 待审批 <span style="color: var(--orange);">(2)</span></div>
+                
+                <div class="approval-item">
+                    <div class="approval-item-header">
+                        <div class="approval-avatar" style="background: #f59e0b;">李</div>
+                        <div class="approval-user-info">
+                            <div class="approval-user-name">李思琪</div>
+                            <div class="approval-time">10分钟前</div>
+                        </div>
+                    </div>
+                    <div class="approval-type">📝 请假申请</div>
+                    <div class="approval-desc">申请年假5天（6月15日-6月19日），用于家庭旅行，已安排工作交接。</div>
+                    <div class="approval-actions">
+                        <button class="approval-btn reject" onclick="handleApproval(this, &#39;rejected&#39;)">✕ 驳回</button>
+                        <button class="approval-btn approve" onclick="handleApproval(this, &#39;approved&#39;)">✓ 通过</button>
+                    </div>
+                </div>
+                
+                <div class="approval-item">
+                    <div class="approval-item-header">
+                        <div class="approval-avatar" style="background: #10b981;">王</div>
+                        <div class="approval-user-info">
+                            <div class="approval-user-name">王浩然</div>
+                            <div class="approval-time">30分钟前</div>
+                        </div>
+                    </div>
+                    <div class="approval-type">💰 差旅报销</div>
+                    <div class="approval-desc">北京出差三天，机票+酒店+交通共计 ¥3,280元，详见附件发票。</div>
+                    <div class="approval-actions">
+                        <button class="approval-btn reject" onclick="handleApproval(this, &#39;rejected&#39;)">✕ 驳回</button>
+                        <button class="approval-btn approve" onclick="handleApproval(this, &#39;approved&#39;)">✓ 通过</button>
+                    </div>
+                </div>
+                
+                <!-- 审批历史 -->
+                <div class="approval-section-title" style="margin-top: 20px;">📋 审批历史</div>
+                
+                <div class="approval-history-item">
+                    <div class="approval-history-icon approved">✓</div>
+                    <div class="approval-history-content">
+                        <div class="approval-history-title">张明远 · 设备采购</div>
+                        <div class="approval-history-time">今天 09:30 · 已通过</div>
+                    </div>
+                </div>
+                
+                <div class="approval-history-item">
+                    <div class="approval-history-icon rejected">✕</div>
+                    <div class="approval-history-content">
+                        <div class="approval-history-title">陈雨桐 · 活动预算</div>
+                        <div class="approval-history-time">昨天 16:20 · 已驳回</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 日程面板 ========== -->
+        <div class="side-panel" id="schedulePanel">
+            <div class="panel-header">
+                <span class="panel-title">日程</span>
+                <button class="panel-close" onclick="closeAllPanels()">✕</button>
+            </div>
+            <div class="panel-body">
+                <div class="schedule-date-header">
+                    <div class="schedule-date-title">今天 · 6月10日</div>
+                    <div class="schedule-date-sub">周一 · 已有4个日程</div>
+                </div>
+                
+                <div class="schedule-timeline">
+                    <div class="schedule-item done">
+                        <div class="schedule-item-content">
+                            <div class="schedule-item-time">09:00 - 10:00</div>
+                            <div class="schedule-item-title">晨会 · 技术部</div>
+                            <div class="schedule-item-meta">
+                                <span>📍 线上会议</span>
+                                <span>👥 12人</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="schedule-item urgent">
+                        <div class="schedule-item-content">
+                            <div class="schedule-item-time">14:00 - 15:30 🔴进行中</div>
+                            <div class="schedule-item-title">Q2产品路线评审</div>
+                            <div class="schedule-item-meta">
+                                <span>📍 A3会议室</span>
+                                <span>👥 6人</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="schedule-item">
+                        <div class="schedule-item-content">
+                            <div class="schedule-item-time">16:30 - 17:00</div>
+                            <div class="schedule-item-title">1v1 对话 · 李思琪</div>
+                            <div class="schedule-item-meta">
+                                <span>📍 产品部办公室</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="schedule-item">
+                        <div class="schedule-item-content">
+                            <div class="schedule-item-time">18:00 截止</div>
+                            <div class="schedule-item-title">技术部周报提交</div>
+                            <div class="schedule-item-meta">
+                                <span>📍 内部系统</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="schedule-tomorrow-header">
+                    <span>📆</span>
+                    <span>明日预览 · 6月11日</span>
+                </div>
+                
+                <div class="schedule-timeline">
+                    <div class="schedule-item">
+                        <div class="schedule-item-content">
+                            <div class="schedule-item-time">10:00 - 11:30</div>
+                            <div class="schedule-item-title">新员工入职培训</div>
+                            <div class="schedule-item-meta">
+                                <span>📍 大会议室</span>
+                                <span>👥 5人</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="schedule-item">
+                        <div class="schedule-item-content">
+                            <div class="schedule-item-time">15:00 - 16:00</div>
+                            <div class="schedule-item-title">项目进度同步会</div>
+                            <div class="schedule-item-meta">
+                                <span>📍 线上</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="schedule-create-btn" onclick="alert(&#39;创建日程功能&#39;)">
+                    <span>➕</span>
+                    <span>创建日程</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========== 知识库面板 ========== -->
+        <div class="side-panel" id="knowledgePanel">
+            <div class="panel-header">
+                <span class="panel-title">知识库</span>
+                <button class="panel-close" onclick="closeAllPanels()">✕</button>
+            </div>
+            <div class="panel-body">
+                <div class="kb-search">
+                    <span class="kb-search-icon">🔍</span>
+                    <input type="text" placeholder="搜索文档...">
+                </div>
+                
+                <div class="kb-section-title">⭐ 常用文档</div>
+                <div class="kb-doc-item">
+                    <div class="kb-doc-icon doc">📄</div>
+                    <div class="kb-doc-info">
+                        <div class="kb-doc-title">Q2产品路线图 v2.1</div>
+                        <div class="kb-doc-time">更新于 2小时前</div>
+                    </div>
+                    <span class="kb-doc-star">★</span>
+                </div>
+                <div class="kb-doc-item">
+                    <div class="kb-doc-icon pdf">📕</div>
+                    <div class="kb-doc-info">
+                        <div class="kb-doc-title">技术架构设计文档</div>
+                        <div class="kb-doc-time">更新于 昨天</div>
+                    </div>
+                    <span class="kb-doc-star">★</span>
+                </div>
+                <div class="kb-doc-item">
+                    <div class="kb-doc-icon xlsx">📊</div>
+                    <div class="kb-doc-info">
+                        <div class="kb-doc-title">项目里程碑跟踪表</div>
+                        <div class="kb-doc-time">更新于 3天前</div>
+                    </div>
+                    <span class="kb-doc-star">★</span>
+                </div>
+                
+                <div class="kb-section-title" style="margin-top: 16px;">📋 模板中心</div>
+                <div class="template-grid">
+                    <div class="template-card" onclick="fillIntentInput(&#39;使用PPT汇报模板&#39;)">
+                        <span class="template-icon">📊</span>
+                        <span class="template-name">PPT汇报模板</span>
+                    </div>
+                    <div class="template-card" onclick="fillIntentInput(&#39;使用项目周报模板&#39;)">
+                        <span class="template-icon">📝</span>
+                        <span class="template-name">项目周报模板</span>
+                    </div>
+                    <div class="template-card" onclick="fillIntentInput(&#39;使用数据报表模板&#39;)">
+                        <span class="template-icon">📈</span>
+                        <span class="template-name">数据报表模板</span>
+                    </div>
+                    <div class="template-card" onclick="fillIntentInput(&#39;使用邮件模板&#39;)">
+                        <span class="template-icon">✉️</span>
+                        <span class="template-name">邮件模板</span>
+                    </div>
+                </div>
+                
+                <div class="kb-section-title" style="margin-top: 20px;">🕐 最近浏览</div>
+                <div class="kb-doc-item">
+                    <div class="kb-doc-icon ppt">📑</div>
+                    <div class="kb-doc-info">
+                        <div class="kb-doc-title">周一晨会纪要</div>
+                        <div class="kb-doc-time">今天 09:15</div>
+                    </div>
+                </div>
+                <div class="kb-doc-item">
+                    <div class="kb-doc-icon pdf">📕</div>
+                    <div class="kb-doc-info">
+                        <div class="kb-doc-title">API接口规范 v3.0</div>
+                        <div class="kb-doc-time">昨天 14:30</div>
+                    </div>
+                </div>
+                <div class="kb-doc-item">
+                    <div class="kb-doc-icon doc">📄</div>
+                    <div class="kb-doc-info">
+                        <div class="kb-doc-title">新员工入职指南</div>
+                        <div class="kb-doc-time">昨天 10:00</div>
+                    </div>
+                </div>
+                <div class="kb-doc-item">
+                    <div class="kb-doc-icon pdf">📕</div>
+                    <div class="kb-doc-info">
+                        <div class="kb-doc-title">公司制度规范汇编</div>
+                        <div class="kb-doc-time">3天前</div>
+                    </div>
+                </div>
+                
+                <div class="kb-section-title" style="margin-top: 20px;">🏷️ 文档分类</div>
+                <div class="kb-tags">
+                    <span class="kb-tag active">全部</span>
+                    <span class="kb-tag">产品文档</span>
+                    <span class="kb-tag">技术文档</span>
+                    <span class="kb-tag">运营文档</span>
+                    <span class="kb-tag">制度规范</span>
+                </div>
+                
+                <button class="kb-upload-btn">
+                    <span>⬆️</span>
+                    <span>上传文档</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <main class="main-area">
+            <!-- 意图指令栏 -->
+            <header class="intent-bar">
+                <div class="intent-greeting">
+                    早上好，陈工 <span>👋</span>
+                </div>
+                <div class="intent-search">
+                    <input type="text" id="intentInput" placeholder="输入指令，如「帮我做一份PPT」「生成周报」…">
+                    <div class="intent-suggestions" id="intentSuggestions">
+                    <div class="suggestion-item" onclick="fillIntentInput(&#39;生成周报&#39;)">
+                        <span class="suggestion-icon">📝</span>
+                        <span class="suggestion-text"><em>生成周报</em></span>
+                        <span class="suggestion-tag">报告生成</span>
+                    </div>
+                </div>
+                    <button class="search-btn" title="执行" onclick="executeIntent()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+                <div class="intent-actions">
+                    <button class="intent-action-btn" title="通知">
+                        <span class="icon">🔔</span>
+                        <span class="dot"></span>
+                    </button>
+                    <button class="intent-action-btn" title="快捷键">
+                        <span class="kbd">⌘K</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 内容区域 -->
+            <div class="content-wrapper">
+                <div class="view-container">
+                    <!-- 视图1: 情境工作台 -->
+                    <div class="view active" id="view-workbench">
+                        <!-- 统计卡片 -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon red">🔴</div>
+                                <div class="stat-content">
+                                    <div class="stat-label">待处理</div>
+                                    <div class="stat-value red">7</div>
+                                    <div class="stat-desc alert">2项超时</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon yellow">🟡</div>
+                                <div class="stat-content">
+                                    <div class="stat-label">进行中</div>
+                                    <div class="stat-value yellow">4</div>
+                                    <div class="stat-desc">1项即将到期</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon green">🟢</div>
+                                <div class="stat-content">
+                                    <div class="stat-label">已完成</div>
+                                    <div class="stat-value green">12</div>
+                                    <div class="stat-desc">今日</div>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon blue">📨</div>
+                                <div class="stat-content">
+                                    <div class="stat-label">未读</div>
+                                    <div class="stat-value blue">5</div>
+                                    <div class="stat-desc">3条需回复</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 今日日程 -->
+                        <div class="schedule-bar">
+                            <span class="icon">📅</span>
+                            <span class="text">今日日程：</span>
+                            <span class="events">14:00产品评审 · 16:30 1v1 · 18:00周报截止</span>
+                        </div>
+
+                        <!-- 紧急待办 -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">
+                                    🔴 紧急待办
+                                    <span class="section-count">(2)</span>
+                                </div>
+                            </div>
+                            <div class="task-list">
+                                <div class="task-item">
+                                    <span class="task-priority red"></span>
+                                    <div class="task-content">
+                                        <div class="task-title">报销单#0128 · 差旅报销 <span class="tag tag-overdue">超时2天</span></div>
+                                        <div class="task-meta">张明 · 深圳 ¥2,040 · 餐费超标</div>
+                                    </div>
+                                    <div class="task-actions">
+                                        <button class="task-btn danger">退回</button>
+                                        <button class="task-btn primary">批准</button>
+                                    </div>
+                                </div>
+                                <div class="task-item">
+                                    <span class="task-priority red"></span>
+                                    <div class="task-content">
+                                        <div class="task-title">服务器告警 · API-03 <span class="tag tag-overdue">CPU 95%</span></div>
+                                        <div class="task-meta">CPU高位持续15min</div>
+                                    </div>
+                                    <div class="task-actions">
+                                        <button class="task-btn">详情</button>
+                                        <button class="task-btn primary">扩容</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 待处理 -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">
+                                    🟡 待处理
+                                    <span class="section-count">(3)</span>
+                                </div>
+                            </div>
+                            <div class="task-list">
+                                <div class="task-item">
+                                    <span class="task-priority yellow"></span>
+                                    <div class="task-content">
+                                        <div class="task-title">产品评审会 <span class="tag tag-warning">今天14:00</span></div>
+                                        <div class="task-meta">Q2路线评审 · AI已准备材料</div>
+                                    </div>
+                                    <div class="task-actions">
+                                        <button class="task-btn">查看材料</button>
+                                    </div>
+                                </div>
+                                <div class="task-item">
+                                    <span class="task-priority yellow"></span>
+                                    <div class="task-content">
+                                        <div class="task-title">周报 · 技术部 <span class="tag tag-info">待确认</span></div>
+                                        <div class="task-meta">AI草拟</div>
+                                    </div>
+                                    <div class="task-actions">
+                                        <button class="task-btn">编辑</button>
+                                        <button class="task-btn primary">确认提交</button>
+                                    </div>
+                                </div>
+                                <div class="task-item">
+                                    <span class="task-priority yellow"></span>
+                                    <div class="task-content">
+                                        <div class="task-title">合同审批 · 华为云续约 <span class="tag tag-info">法务审核</span></div>
+                                        <div class="task-meta">¥380K/年 · 发现2处风险</div>
+                                    </div>
+                                    <div class="task-actions">
+                                        <button class="task-btn">查看风险</button>
+                                        <button class="task-btn">转审</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 可办 -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">
+                                    🔵 可办
+                                    <span class="section-count">(2)</span>
+                                </div>
+                            </div>
+                            <div class="task-list">
+                                <div class="task-item">
+                                    <span class="task-priority blue"></span>
+                                    <div class="task-content">
+                                        <div class="task-title">3封邮件待回复 <span class="tag tag-info">邮件</span></div>
+                                        <div class="task-meta">需要您的回复</div>
+                                    </div>
+                                    <div class="task-actions">
+                                        <button class="task-btn primary">去回复</button>
+                                    </div>
+                                </div>
+                                <div class="task-item">
+                                    <span class="task-priority blue"></span>
+                                    <div class="task-content">
+                                        <div class="task-title">新员工入职 · 李晓明 <span class="tag tag-info">80%</span></div>
+                                        <div class="task-meta">待分配工位</div>
+                                    </div>
+                                    <div class="task-actions">
+                                        <button class="task-btn">分配</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 视图2: 全息驾驶舱 -->
+                    <div class="view" id="view-cockpit">
+                        <div class="cockpit-header">
+                            <div class="cockpit-title">📊 全息驾驶舱</div>
+                            <div class="role-toggle">
+                                <span>员工视图</span>
+                                <div class="toggle-switch" id="roleToggle"></div>
+                                <span>领导视图</span>
+                            </div>
+                        </div>
+
+                        <!-- 时间跨度 -->
+                        <div class="time-selector">
+                            <button class="time-btn">本周</button>
+                            <button class="time-btn active">本月</button>
+                            <button class="time-btn">本季度</button>
+                            <button class="time-btn">本年度</button>
+                        </div>
+
+                        <!-- 缩放深度面包屑 -->
+                        <div class="breadcrumb" id="breadcrumb">
+                            <span class="breadcrumb-item active" data-depth="1">个人概览</span>
+                            <span class="breadcrumb-sep">›</span>
+                            <span class="breadcrumb-item" data-depth="2">技术部</span>
+                            <span class="breadcrumb-sep breadcrumb-hidden">›</span>
+                            <span class="breadcrumb-item breadcrumb-hidden" data-depth="3">前端团队</span>
+                            <span class="breadcrumb-sep breadcrumb-hidden">›</span>
+                            <span class="breadcrumb-item breadcrumb-hidden" data-depth="4">陈工</span>
+                            <span class="depth-indicator" id="depthIndicator">2级深度</span>
+                        </div>
+
+                        <!-- 员工视图内容 -->
+                        <div id="employeeView">
+                            <!-- KPI -->
+                            <div class="kpi-grid">
+                                <div class="kpi-card">
+                                    <div class="kpi-label">任务完成率</div>
+                                    <div class="kpi-value">85%</div>
+                                    <div class="kpi-change up">↑3% vs上周</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-label">团队交付率</div>
+                                    <div class="kpi-value">78%</div>
+                                    <div class="kpi-change down">↓5% vs上周</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-label">响应时效</div>
+                                    <div class="kpi-value">2.1h</div>
+                                    <div class="kpi-change up">↑12% vs上周</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-label">协作评分</div>
+                                    <div class="kpi-value">4.2</div>
+                                    <div class="kpi-change up">↑0.3 vs上周</div>
+                                </div>
+                            </div>
+
+                            <!-- 我的异常 -->
+                            <div class="section">
+                                <div class="section-header">
+                                    <div class="section-title">⚠️ 我的异常 <span class="section-count">(2)</span></div>
+                                </div>
+                                <div class="alert-list">
+                                    <div class="alert-item red">
+                                        <span class="alert-dot red"></span>
+                                        <div class="alert-content">
+                                            <div class="alert-title">周报数据依赖阻塞</div>
+                                            <div class="alert-desc">等待运营部提供数据</div>
+                                        </div>
+                                    </div>
+                                    <div class="alert-item orange">
+                                        <span class="alert-dot orange"></span>
+                                        <div class="alert-content">
+                                            <div class="alert-title">项目X前端缺人</div>
+                                            <div class="alert-desc">影响交付时间线</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 我的依赖链路 -->
+                            <div class="section">
+                                <div class="section-header">
+                                    <div class="section-title">🔗 我的依赖链路</div>
+                                </div>
+                                <div class="chain">
+                                    <div class="chain-node">
+                                        <span class="chain-marker orange">🟠</span>
+                                        <div class="chain-text">
+                                            <div class="chain-title">周报延期风险 · 依赖运营部数据</div>
+                                            <div class="chain-sub">截止时间：今天18:00</div>
+                                            <div class="chain-node">
+                                                <span class="chain-marker blue">🔵</span>
+                                                <div class="chain-text">
+                                                    <div class="chain-title">刘晓承诺17:00前给</div>
+                                                    <div class="chain-node">
+                                                        <span class="chain-marker green">🟢</span>
+                                                        <div class="chain-text">
+                                                            <div class="chain-title">已设提醒</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 趋势图 -->
+                            <div class="section">
+                                <div class="section-header">
+                                    <div class="section-title">📈 本月任务完成趋势</div>
+                                </div>
+                                <div class="chart-container">
+                                    <div class="bar-chart">
+                                        <div class="bar-item">
+                                            <div class="bar-value">8</div>
+                                            <div class="bar" style="height: 50px;"></div>
+                                            <div class="bar-label">W1</div>
+                                        </div>
+                                        <div class="bar-item">
+                                            <div class="bar-value">10</div>
+                                            <div class="bar" style="height: 65px;"></div>
+                                            <div class="bar-label">W2</div>
+                                        </div>
+                                        <div class="bar-item">
+                                            <div class="bar-value">7</div>
+                                            <div class="bar" style="height: 45px;"></div>
+                                            <div class="bar-label">W3</div>
+                                        </div>
+                                        <div class="bar-item">
+                                            <div class="bar-value">12</div>
+                                            <div class="bar" style="height: 80px;"></div>
+                                            <div class="bar-label">W4</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 团队概览 -->
+                            <div class="section">
+                                <div class="section-header">
+                                    <div class="section-title">👥 团队概览 · 技术部</div>
+                                </div>
+                                <div style="padding: 16px;">
+                                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+                                        <div style="text-align: center;">
+                                            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">12</div>
+                                            <div style="font-size: 11px; color: var(--text-muted);">成员</div>
+                                        </div>
+                                        <div style="text-align: center;">
+                                            <div style="font-size: 24px; font-weight: 700; color: var(--orange);">2</div>
+                                            <div style="font-size: 11px; color: var(--text-muted);">空缺</div>
+                                        </div>
+                                        <div style="text-align: center;">
+                                            <div style="font-size: 24px; font-weight: 700; color: var(--red);">92%</div>
+                                            <div style="font-size: 11px; color: var(--text-muted);">负载率</div>
+                                        </div>
+                                        <div style="text-align: center;">
+                                            <div style="font-size: 24px; font-weight: 700; color: var(--green);">8/10</div>
+                                            <div style="font-size: 11px; color: var(--text-muted);">本周交付</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 领导视图内容 -->
+                        <div id="leaderView" style="display: none;">
+                            <!-- KPI -->
+                            <div class="kpi-grid">
+                                <div class="kpi-card">
+                                    <div class="kpi-label">本月营收</div>
+                                    <div class="kpi-value">¥2.4M</div>
+                                    <div class="kpi-change up">↑12.3% vs上月</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-label">客户流失率</div>
+                                    <div class="kpi-value">3.2%</div>
+                                    <div class="kpi-change warning">↑0.8% ⚠️预警</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-label">项目交付率</div>
+                                    <div class="kpi-value">78%</div>
+                                    <div class="kpi-change down">↓5% vs上月</div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-label">员工满意度</div>
+                                    <div class="kpi-value">4.2</div>
+                                    <div class="kpi-change up">↑0.3 vs上月</div>
+                                </div>
+                            </div>
+
+                            <!-- 异常追踪 -->
+                            <div class="section">
+                                <div class="section-header">
+                                    <div class="section-title">🚨 异常追踪 <span class="section-count">(3)</span></div>
+                                </div>
+                                <div class="alert-list">
+                                    <div class="alert-item red">
+                                        <span class="alert-dot red"></span>
+                                        <div class="alert-content">
+                                            <div class="alert-title">客户流失率上升 · 华东区+8家</div>
+                                            <div class="alert-desc">需重点关注</div>
+                                        </div>
+                                    </div>
+                                    <div class="alert-item orange">
+                                        <span class="alert-dot orange"></span>
+                                        <div class="alert-content">
+                                            <div class="alert-title">A项目延期 · 缺2个前端</div>
+                                            <div class="alert-desc">影响3个客户交付</div>
+                                        </div>
+                                    </div>
+                                    <div class="alert-item orange">
+                                        <span class="alert-dot orange"></span>
+                                        <div class="alert-content">
+                                            <div class="alert-title">API-03 CPU告警</div>
+                                            <div class="alert-desc">需扩容处理</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 异常传导链路 -->
+                            <div class="section">
+                                <div class="section-header">
+                                    <div class="section-title">🔗 异常传导链路</div>
+                                </div>
+                                <div class="chain">
+                                    <div class="chain-node">
+                                        <span class="chain-marker red">🔴</span>
+                                        <div class="chain-text">
+                                            <div class="chain-title">客户流失率↑</div>
+                                            <div class="chain-node">
+                                                <span class="chain-marker orange">🟠</span>
+                                                <div class="chain-text">
+                                                    <div class="chain-title">A项目延期 → 客户不满</div>
+                                                    <div class="chain-node">
+                                                        <span class="chain-marker blue">🔵</span>
+                                                        <div class="chain-text">
+                                                            <div class="chain-title">前端缺2人</div>
+                                                            <div class="chain-node">
+                                                                <span class="chain-marker green">🟢</span>
+                                                                <div class="chain-text">
+                                                                    <div class="chain-title">建议：调配1人 → <a href="https://static.coze.site/7626188321278001418-data_volume/files/%E6%89%80%E6%9C%89%E5%AF%B9%E8%AF%9D/EWork/frontend/workspace.html?sign=1782228925-35577d181f-0-36f56cece6c2874ab6f0bd119baeb7ab3d05f2e6609009996bf74bdc4fdce589#" style="color: var(--primary);">推演</a></div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 模拟推演 -->
+                            <div class="section">
+                                <div class="section-header">
+                                    <div class="section-title">🧪 模拟推演 <span class="section-count">(3)</span></div>
+                                </div>
+                                <div class="simulation-list">
+                                    <div class="simulation-item">
+                                        <div class="simulation-title">
+                                            B项目调配1前端到A？
+                                            <span class="simulation-badge">推荐</span>
+                                        </div>
+                                        <div class="simulation-result">
+                                            A提前<span class="highlight">+8天</span> · B延期<span class="highlight">+3天</span> · 流失减<span class="highlight">3家</span>
+                                        </div>
+                                    </div>
+                                    <div class="simulation-item">
+                                        <div class="simulation-title">华东增加客户成功经理？</div>
+                                        <div class="simulation-result">
+                                            流失率→1.8% · 成本+¥25K · <span class="highlight">ROI 3个月</span>
+                                        </div>
+                                    </div>
+                                    <div class="simulation-item">
+                                        <div class="simulation-title">A项目延期一周告知客户？</div>
+                                        <div class="simulation-result">
+                                            满意度-15% · 但提前沟通可<span class="highlight">挽回+20%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 团队状态 -->
+                            <div class="section">
+                                <div class="section-header">
+                                    <div class="section-title">👥 团队状态</div>
+                                </div>
+                                <div style="padding: 16px;">
+                                    <div class="team-grid">
+                                        <div class="team-card" onclick="zoomTo(&#39;tech&#39;)">
+                                            <div class="team-avatar" style="background: rgba(79, 110, 247, 0.1);">👨‍💻</div>
+                                            <div class="team-info">
+                                                <div class="team-name">技术部</div>
+                                                <div class="team-meta">12人 · 2空缺</div>
+                                            </div>
+                                            <div class="team-load high">92%</div>
+                                        </div>
+                                        <div class="team-card">
+                                            <div class="team-avatar" style="background: rgba(16, 185, 129, 0.1);">💰</div>
+                                            <div class="team-info">
+                                                <div class="team-name">销售部</div>
+                                                <div class="team-meta">8人</div>
+                                            </div>
+                                            <div class="team-load medium">78%</div>
+                                        </div>
+                                        <div class="team-card">
+                                            <div class="team-avatar" style="background: rgba(245, 158, 11, 0.1);">⚙️</div>
+                                            <div class="team-info">
+                                                <div class="team-name">运营部</div>
+                                                <div class="team-meta">6人</div>
+                                            </div>
+                                            <div class="team-load low">65%</div>
+                                        </div>
+                                        <div class="team-card">
+                                            <div class="team-avatar" style="background: rgba(139, 92, 246, 0.1);">🎨</div>
+                                            <div class="team-info">
+                                                <div class="team-name">产品部</div>
+                                                <div class="team-meta">5人</div>
+                                            </div>
+                                            <div class="team-load medium">70%</div>
+                                        </div>
+                                        <div class="team-card">
+                                            <div class="team-avatar" style="background: rgba(236, 72, 153, 0.1);">📊</div>
+                                            <div class="team-info">
+                                                <div class="team-name">财务部</div>
+                                                <div class="team-meta">4人</div>
+                                            </div>
+                                            <div class="team-load low">55%</div>
+                                        </div>
+                                        <div class="team-card">
+                                            <div class="team-avatar" style="background: rgba(59, 130, 246, 0.1);">👔</div>
+                                            <div class="team-info">
+                                                <div class="team-name">HR</div>
+                                                <div class="team-meta">3人</div>
+                                            </div>
+                                            <div class="team-load low">60%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 缩放深度视图 -->
+                            <div id="zoomLevel2" class="zoom-view">
+                                <div class="section-header" style="padding: 12px 0;">
+                                    <div class="section-title">📂 技术部下辖团队</div>
+                                </div>
+                                <div class="zoom-card" onclick="zoomTo(&#39;frontend&#39;)">
+                                    <div class="zoom-card-title">🎨 前端组</div>
+                                    <div class="zoom-card-meta">4人 · 负载95% · 缺2人</div>
+                                </div>
+                                <div class="zoom-card">
+                                    <div class="zoom-card-title">⚙️ 后端组</div>
+                                    <div class="zoom-card-meta">5人 · 负载88%</div>
+                                </div>
+                                <div class="zoom-card">
+                                    <div class="zoom-card-title">🧪 测试组</div>
+                                    <div class="zoom-card-meta">3人 · 负载72%</div>
+                                </div>
+                            </div>
+
+                            <div id="zoomLevel3" class="zoom-view">
+                                <div class="section-header" style="padding: 12px 0;">
+                                    <div class="section-title">📂 前端组下辖成员</div>
+                                </div>
+                                <div class="zoom-card">
+                                    <div class="zoom-card-title">👤 陈工（我）</div>
+                                    <div class="zoom-card-meta">负载98% · 3项目并行</div>
+                                </div>
+                                <div class="zoom-card">
+                                    <div class="zoom-card-title">👤 王小明</div>
+                                    <div class="zoom-card-meta">负载92% · A项目</div>
+                                </div>
+                                <div class="zoom-card">
+                                    <div class="zoom-card-title">👤 李华</div>
+                                    <div class="zoom-card-meta">负载85% · B项目</div>
+                                </div>
+                                <div class="zoom-card">
+                                    <div class="zoom-card-title">👤 张强</div>
+                                    <div class="zoom-card-meta">负载78% · C项目</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 视图3: 会议模式 -->
+                    <div class="view" id="view-meeting">
+                        <div class="meeting-header">
+                            <div class="meeting-title">Q2产品路线评审</div>
+                            <div class="meeting-info">
+                                <span>🕐 14:00 - 15:30</span>
+                                <span>📍 A3会议室</span>
+                                <span>👥 6人</span>
+                                <div class="meeting-status">
+                                    <span class="pulse"></span>
+                                    进行中 · 剩余45分钟
+                                </div>
+                            </div>
+                            <div class="agenda">
+                                <div class="agenda-item done">✓ Q1复盘</div>
+                                <div class="agenda-item current">▶ Q2路线讨论</div>
+                                <div class="agenda-item">3. 资源分配</div>
+                                <div class="agenda-item">4. 行动计划</div>
+                            </div>
+                        </div>
+
+                        <!-- AI材料 -->
+                        <div class="meeting-materials">
+                            <div class="material-card">
+                                <div class="material-icon">📊</div>
+                                <div class="material-title">Q1用户数据对比</div>
+                            </div>
+                            <div class="material-card">
+                                <div class="material-icon">📄</div>
+                                <div class="material-title">竞品动态周报</div>
+                            </div>
+                            <div class="material-card">
+                                <div class="material-icon">📋</div>
+                                <div class="material-title">客户反馈Top10</div>
+                            </div>
+                        </div>
+
+                        <!-- AI实时记录 -->
+                        <div class="ai-notes">
+                            <div class="ai-notes-header">
+                                <span class="dot"></span>
+                                AI实时记录
+                            </div>
+                            <div class="ai-note-item">Q1 DAU增长12%，但付费转化率下降2%</div>
+                            <div class="ai-note-item">竞品A本周上线AI助手功能，需关注</div>
+                            <div class="ai-note-item">客户反馈Top1：响应速度慢，Top2：移动端体验差</div>
+                            <div class="ai-note-item">技术方案讨论中：微服务迁移 vs 模块化重构</div>
+                            <div class="ai-note-item">资源需求：增招2名前端、1名UE设计师</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 智能副驾 -->
+                <aside class="assistant-panel">
+                    <div class="assistant-tabs">
+                        <div class="assistant-tab active" data-tab="copilot">🤖 副驾</div>
+                        <div class="assistant-tab" data-tab="skills">
+                            ⚡ 我的技能
+                            <span class="count">5</span>
+                        </div>
+
+                    </div>
+
+                    <div class="assistant-content">
+                        <!-- 副驾Tab -->
+                        <div class="assistant-tab-content active" id="tab-copilot">
+                            <!-- 新手引导卡片 -->
+                            <div class="onboarding-card" id="onboardingCard" style="display: none;">
+                                <button class="onboarding-close" onclick="dismissOnboarding()">×</button>
+                                <div class="onboarding-title">🎯 试试AI技能</div>
+                                <div class="onboarding-grid">
+                                    <button class="onboarding-btn" onclick="fillIntentInput(&#39;帮我做一份PPT&#39;)">
+                                        <span class="skill-icon">📊</span>
+                                        <span class="skill-name">做PPT</span>
+                                        <span class="skill-desc">智能生成演示文稿</span>
+                                    </button>
+                                    <button class="onboarding-btn" onclick="fillIntentInput(&#39;生成一份周报&#39;)">
+                                        <span class="skill-icon">📝</span>
+                                        <span class="skill-name">写文档</span>
+                                        <span class="skill-desc">自动撰写工作文档</span>
+                                    </button>
+                                    <button class="onboarding-btn" onclick="fillIntentInput(&#39;分析本月数据&#39;)">
+                                        <span class="skill-icon">📈</span>
+                                        <span class="skill-name">生成报表</span>
+                                        <span class="skill-desc">数据可视化分析</span>
+                                    </button>
+                                    <button class="onboarding-btn" onclick="fillIntentInput(&#39;帮我头脑风暴&#39;)">
+                                        <span class="skill-icon">💡</span>
+                                        <span class="skill-name">头脑风暴</span>
+                                        <span class="skill-desc">激发创意想法</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="copilot-msg">
+                                <div class="msg-header">
+                                    <span class="avatar">🤖</span>
+                                    <span class="name">智能副驾</span>
+                                    <span class="time">刚刚</span>
+                                </div>
+                                <div class="bubble" id="copilotMessage">正在处理：「生成周报」…</div>
+                                <div class="quick-actions" id="quickActions"><button class="quick-btn" onclick="sendQuickCmd(&#39;催运营部&#39;)">催运营部</button><button class="quick-btn" onclick="sendQuickCmd(&#39;找替代方案&#39;)">找替代方案</button><button class="quick-btn" onclick="sendQuickCmd(&#39;依赖图&#39;)">依赖图</button></div>
+                            </div>
+                        </div>
+
+                        <!-- 我的技能Tab -->
+                        <div class="assistant-tab-content" id="tab-skills">
+                            <div style="padding: 4px 0 12px; display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 12px; color: var(--text-muted);">我创建和使用的技能</span>
+                                <button style="border: 1px dashed var(--primary); color: var(--primary); background: rgba(79,110,247,0.05); padding: 4px 12px; border-radius: 6px; font-size: 11px; cursor: pointer;" onclick="fillPrompt(&#39;创建新技能&#39;)">+ 新建技能</button>
+                            </div>
+
+                            <div class="skill-card" onclick="fillPrompt(&#39;销售数据生成图表&#39;)">
+                                <div style="display:flex;gap:10px;align-items:flex-start;">
+                                    <div class="skill-card-icon" style="background:linear-gradient(135deg,#4f6ef7,#8b5cf6);">📊</div>
+                                    <div style="flex:1;min-width:0;">
+                                        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:2px;">销售数据生成图表</div>
+                                        <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">自动从销售系统拉取数据，生成可视化图表</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:6px;align-items:center;font-size:10px;color:var(--text-muted);margin-top:8px;padding-left:46px;">
+                                    <span>使用 12 次</span><span>·</span><span>上次: 昨天</span>
+                                    <span style="margin-left:auto;background:rgba(79,110,247,0.08);color:var(--primary);padding:1px 6px;border-radius:4px;font-size:10px;">自建</span>
+                                </div>
+                            </div>
+
+                            <div class="skill-card" onclick="fillPrompt(&#39;生成周报摘要&#39;)">
+                                <div style="display:flex;gap:10px;align-items:flex-start;">
+                                    <div class="skill-card-icon" style="background:linear-gradient(135deg,#10b981,#059669);">📝</div>
+                                    <div style="flex:1;min-width:0;">
+                                        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:2px;">周报自动摘要</div>
+                                        <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">汇总本周任务完成情况，生成周报摘要</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:6px;align-items:center;font-size:10px;color:var(--text-muted);margin-top:8px;padding-left:46px;">
+                                    <span>使用 28 次</span><span>·</span><span>上次: 上周五</span>
+                                    <span style="margin-left:auto;background:rgba(79,110,247,0.08);color:var(--primary);padding:1px 6px;border-radius:4px;font-size:10px;">自建</span>
+                                </div>
+                            </div>
+
+                            <div class="skill-card" onclick="fillPrompt(&#39;客户跟进提醒&#39;)">
+                                <div style="display:flex;gap:10px;align-items:flex-start;">
+                                    <div class="skill-card-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">🔔</div>
+                                    <div style="flex:1;min-width:0;">
+                                        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:2px;">客户跟进提醒</div>
+                                        <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">扫描CRM数据，提醒需要跟进的客户</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:6px;align-items:center;font-size:10px;color:var(--text-muted);margin-top:8px;padding-left:46px;">
+                                    <span>使用 8 次</span><span>·</span><span>上次: 3天前</span>
+                                    <span style="margin-left:auto;background:rgba(79,110,247,0.08);color:var(--primary);padding:1px 6px;border-radius:4px;font-size:10px;">自建</span>
+                                </div>
+                            </div>
+
+                            <div class="skill-card" onclick="fillPrompt(&#39;做PPT&#39;)">
+                                <div style="display:flex;gap:10px;align-items:flex-start;">
+                                    <div class="skill-card-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626);">📑</div>
+                                    <div style="flex:1;min-width:0;">
+                                        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:2px;">汇报PPT生成</div>
+                                        <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">根据数据和模板自动生成汇报演示文稿</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:6px;align-items:center;font-size:10px;color:var(--text-muted);margin-top:8px;padding-left:46px;">
+                                    <span>使用 5 次</span><span>·</span><span>上次: 上周</span>
+                                    <span style="margin-left:auto;background:rgba(16,185,129,0.08);color:#10b981;padding:1px 6px;border-radius:4px;font-size:10px;">系统</span>
+                                </div>
+                            </div>
+
+                            <div class="skill-card" onclick="fillPrompt(&#39;代码审查&#39;)">
+                                <div style="display:flex;gap:10px;align-items:flex-start;">
+                                    <div class="skill-card-icon" style="background:linear-gradient(135deg,#6366f1,#4f46e5);">🔍</div>
+                                    <div style="flex:1;min-width:0;">
+                                        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:2px;">代码审查助手</div>
+                                        <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">自动审查PR，标注潜在问题和优化建议</div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:6px;align-items:center;font-size:10px;color:var(--text-muted);margin-top:8px;padding-left:46px;">
+                                    <span>使用 34 次</span><span>·</span><span>上次: 今天</span>
+                                    <span style="margin-left:auto;background:rgba(16,185,129,0.08);color:#10b981;padding:1px 6px;border-radius:4px;font-size:10px;">系统</span>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <!-- 输入区 -->
+                    <div class="assistant-input">
+                        <div class="quick-prompts" id="inputPrompts"><span class="prompt-chip" onclick="fillPrompt(&#39;催一下运营部数据&#39;)">催一下运营部数据</span><span class="prompt-chip" onclick="fillPrompt(&#39;帮我请假&#39;)">帮我请假</span><span class="prompt-chip" onclick="fillPrompt(&#39;生成周报&#39;)">生成周报</span></div>
+                        <div class="input-wrapper">
+                            <textarea id="msgInput" rows="1" placeholder="输入指令或问题…"></textarea>
+                            <button class="send-btn" onclick="sendMessage()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- 底部状态栏 -->
+            <footer class="status-bar">
+                <div class="status-item">
+                    <span class="status-dot green"></span>
+                    系统正常
+                </div>
+                <div class="status-item">
+                    <span class="status-dot orange"></span>
+                    API-03告警
+                </div>
+                <div class="status-item">
+                    💬 3未读
+                </div>
+                <div class="status-spacer"></div>
+                <div class="status-item">
+                    同步: 刚刚
+                </div>
+                <div class="status-item">
+                    v0.1.0
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // ========== 联系人数据 ==========
+        const contacts = [
+            {
+                id: 1, name: '张明远', dept: '技术部', avatar: '#4f6ef7', online: true, unread: 2,
+                messages: [
+                    { from: 'other', text: '陈工，那个API接口文档我看完了，有几个问题想请教一下', time: '10:30' },
+                    { from: 'me', text: '好的，你说', time: '10:31' },
+                    { from: 'other', text: '第三部分关于权限校验的逻辑，我理解的是这样对吗...', time: '10:32' },
+                    { from: 'other', text: '另外认证token的过期时间建议改成2小时会不会更安全一些？', time: '10:33' }
+                ]
+            },
+            {
+                id: 2, name: '李思琪', dept: '产品部', avatar: '#f59e0b', online: true, unread: 1,
+                messages: [
+                    { from: 'other', text: 'Q2产品评审会14点开始，别忘了哦~', time: '09:00' },
+                    { from: 'me', text: '收到，材料我准备好了', time: '09:05' },
+                    { from: 'other', text: '太好了！对了，会上可能需要你讲一下技术方案的准备情况', time: '09:10' }
+                ]
+            },
+            {
+                id: 3, name: '王浩然', dept: '运营部', avatar: '#10b981', online: false, unread: 0,
+                messages: [
+                    { from: 'other', text: '周报数据我整理好了，稍后发你', time: '昨天 16:00' },
+                    { from: 'me', text: '好的，谢谢！', time: '昨天 16:05' },
+                    { from: 'other', text: '发你了，5分钟后到', time: '昨天 16:10' }
+                ]
+            },
+            {
+                id: 4, name: '陈雨桐', dept: '设计部', avatar: '#ec4899', online: true, unread: 0,
+                messages: [
+                    { from: 'other', text: '新版的UI设计图我更新完了，你看一下', time: '昨天 11:00' },
+                    { from: 'me', text: '收到，我看看', time: '昨天 11:15' }
+                ]
+            },
+            {
+                id: 5, name: '刘晓燕', dept: '市场部', avatar: '#8b5cf6', online: false, unread: 0,
+                messages: [
+                    { from: 'other', text: '下周的活动方案确认了吗？', time: '前天 15:00' },
+                    { from: 'me', text: '确认了，可以按计划执行', time: '前天 15:30' }
+                ]
+            },
+            {
+                id: 6, name: '赵凯', dept: '后端开发', avatar: '#06b6d4', online: true, unread: 3,
+                messages: [
+                    { from: 'other', text: '服务器扩容方案你看了吗', time: '今天 09:00' },
+                    { from: 'other', text: '测试环境已经准备好了', time: '今天 09:15' },
+                    { from: 'other', text: '生产环境的配置要调整一下', time: '今天 09:20' }
+                ]
+            },
+            {
+                id: 7, name: '孙婷', dept: '前端开发', avatar: '#f97316', online: true, unread: 0,
+                messages: [
+                    { from: 'me', text: '孙婷，那个组件库的问题处理得怎么样了', time: '今天 10:00' },
+                    { from: 'other', text: '已经修复了，正在提PR', time: '10:05' }
+                ]
+            },
+            {
+                id: 8, name: '周磊', dept: '测试部', avatar: '#84cc16', online: false, unread: 0,
+                messages: [
+                    { from: 'other', text: '测试报告已发送，请查收', time: '昨天 18:00' },
+                    { from: 'me', text: '收到，辛苦', time: '昨天 18:30' }
+                ]
+            },
+            {
+                id: 9, name: '吴静', dept: '人事部', avatar: '#ef4444', online: true, unread: 1,
+                messages: [
+                    { from: 'other', text: '新员工李晓明的入职流程需要你这边确认一下工位分配', time: '今天 08:30' },
+                    { from: 'other', text: '他在3号工位区', time: '今天 08:35' }
+                ]
+            },
+            {
+                id: 10, name: '郑伟', dept: '财务部', avatar: '#6366f1', online: false, unread: 0,
+                messages: [
+                    { from: 'other', text: '报销单已审批通过', time: '上周五 16:00' },
+                    { from: 'me', text: '好的，谢谢', time: '上周五 16:30' }
+                ]
+            }
+        ];
+
+        // ========== 视图切换 ==========
+        const sidebarItems = document.querySelectorAll('.sidebar-item[data-view]');
+        const views = document.querySelectorAll('.view');
+
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const viewId = item.dataset.view;
+                
+                // 更新侧边栏
+                sidebarItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                
+                // 切换视图
+                views.forEach(v => v.classList.remove('active'));
+                document.getElementById(`view-${viewId}`).classList.add('active');
+                
+                // 更新副驾内容
+                updateCopilotContent(viewId);
+                
+                // 关闭所有面板
+                closeAllPanels();
+            });
+        });
+
+        // ========== 面板切换 ==========
+        const panelItems = document.querySelectorAll('.sidebar-item[data-panel]');
+        const panelOverlay = document.getElementById('panelOverlay');
+        const panels = {
+            message: document.getElementById('messagePanel'),
+            approval: document.getElementById('approvalPanel'),
+            schedule: document.getElementById('schedulePanel'),
+            knowledge: document.getElementById('knowledgePanel')
+        };
+
+        let currentPanel = null;
+
+        panelItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const panelId = item.dataset.panel;
+                
+                // 关闭当前面板
+                if (currentPanel === panelId) {
+                    closeAllPanels();
+                    return;
+                }
+                
+                // 关闭其他面板
+                closeAllPanels();
+                
+                // 打开新面板
+                openPanel(panelId);
+            });
+        });
+
+        function openPanel(panelId) {
+            currentPanel = panelId;
+            panels[panelId].classList.add('active');
+            panelOverlay.classList.add('active');
+            
+            // 更新侧边栏高亮
+            panelItems.forEach(item => {
+                item.classList.toggle('active', item.dataset.panel === panelId);
+            });
+            
+            // 初始化消息面板联系人列表
+            if (panelId === 'message') {
+                renderContactList();
+            }
+        }
+
+        function closeAllPanels() {
+            currentPanel = null;
+            Object.values(panels).forEach(panel => panel.classList.remove('active'));
+            panelOverlay.classList.remove('active');
+            panelItems.forEach(item => item.classList.remove('active'));
+        }
+
+        // 点击遮罩关闭
+        panelOverlay.addEventListener('click', closeAllPanels);
+
+        // ========== 消息面板 ==========
+        let currentContactId = 1;
+
+        function renderContactList(filterGroup = 'recent') {
+            const contactList = document.getElementById('contactList');
+            let filteredContacts = [...contacts];
+            
+            if (filterGroup === 'colleague') {
+                filteredContacts = contacts.filter(c => ['技术部', '产品部', '运营部', '市场部'].includes(c.dept));
+            } else if (filterGroup === 'group') {
+                filteredContacts = contacts.filter(c => c.unread > 0);
+            }
+            
+            contactList.innerHTML = filteredContacts.map(contact => `
+                <div class="contact-item ${contact.id === currentContactId ? 'active' : ''}" onclick="selectContact(${contact.id})">
+                    <div class="contact-avatar" style="background: ${contact.avatar};">
+                        ${contact.name.charAt(0)}
+                        <span class="${contact.online ? 'online-dot' : 'offline-dot'}"></span>
+                    </div>
+                    <div class="contact-info">
+                        <div class="contact-name">
+                            ${contact.name}
+                            ${contact.unread > 0 ? `<span class="contact-unread">${contact.unread}</span>` : ''}
+                        </div>
+                        <div class="contact-dept">${contact.dept}</div>
+                        <div class="contact-preview">${contact.messages[contact.messages.length - 1].text}</div>
+                    </div>
+                    <div class="contact-meta">
+                        <span class="contact-time">${contact.messages[contact.messages.length - 1].time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectContact(contactId) {
+            currentContactId = contactId;
+            const contact = contacts.find(c => c.id === contactId);
+            
+            // 更新聊天窗口
+            document.getElementById('chatAvatar').style.background = contact.avatar;
+            document.getElementById('chatAvatar').textContent = contact.name.charAt(0);
+            document.getElementById('chatName').textContent = contact.name;
+            
+            // 渲染消息
+            renderChatMessages(contact);
+            
+            // 更新联系人列表高亮
+            document.querySelectorAll('.contact-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // 清空未读数
+            contact.unread = 0;
+            renderContactList();
+        }
+
+        function renderChatMessages(contact) {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="chat-date-divider">今天</div>
+                ${contact.messages.map(msg => `
+                    <div class="chat-msg ${msg.from}">
+                        ${msg.from === 'other' ? `
+                            <div class="chat-msg-avatar" style="background: ${contact.avatar};">${contact.name.charAt(0)}</div>
+                        ` : ''}
+                        <div class="chat-msg-content">
+                            <div class="chat-msg-bubble">${msg.text}</div>
+                            <div class="chat-msg-time">${msg.time}</div>
+                        </div>
+                        ${msg.from === 'me' ? `
+                            <div class="chat-msg-avatar" style="background: linear-gradient(135deg, var(--primary), var(--purple));">陈</div>
+                        ` : ''}
+                    </div>
+                `).join('')}
+            `;
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const contact = contacts.find(c => c.id === currentContactId);
+            const now = new Date();
+            const time = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            contact.messages.push({ from: 'me', text, time });
+            renderChatMessages(contact);
+            input.value = '';
+        }
+
+        // 联系人标签切换
+        document.querySelectorAll('.contact-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.contact-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                renderContactList(tab.dataset.group);
+            });
+        });
+
+        // 发送按钮回车事件
+        document.getElementById('chatInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage();
+            }
+        });
+
+        // 联系人搜索
+        document.getElementById('contactSearch').addEventListener('input', (e) => {
+            const searchText = e.target.value.toLowerCase();
+            const contactList = document.getElementById('contactList');
+            const filtered = contacts.filter(c => 
+                c.name.toLowerCase().includes(searchText) || 
+                c.dept.toLowerCase().includes(searchText)
+            );
+            
+            contactList.innerHTML = filtered.map(contact => `
+                <div class="contact-item ${contact.id === currentContactId ? 'active' : ''}" onclick="selectContact(${contact.id})">
+                    <div class="contact-avatar" style="background: ${contact.avatar};">
+                        ${contact.name.charAt(0)}
+                        <span class="${contact.online ? 'online-dot' : 'offline-dot'}"></span>
+                    </div>
+                    <div class="contact-info">
+                        <div class="contact-name">
+                            ${contact.name}
+                            ${contact.unread > 0 ? `<span class="contact-unread">${contact.unread}</span>` : ''}
+                        </div>
+                        <div class="contact-dept">${contact.dept}</div>
+                        <div class="contact-preview">${contact.messages[contact.messages.length - 1].text}</div>
+                    </div>
+                    <div class="contact-meta">
+                        <span class="contact-time">${contact.messages[contact.messages.length - 1].time}</span>
+                    </div>
+                </div>
+            `).join('');
+        });
+
+        // ========== 审批面板 ==========
+        function handleApproval(btn, action) {
+            const item = btn.closest('.approval-item');
+            const name = item.querySelector('.approval-user-name').textContent;
+            const type = item.querySelector('.approval-type').textContent;
+            
+            if (action === 'approved') {
+                btn.closest('.approval-item').style.opacity = '0.5';
+                setTimeout(() => {
+                    item.style.display = 'none';
+                }, 300);
+            } else {
+                item.style.opacity = '0.5';
+                setTimeout(() => {
+                    item.style.display = 'none';
+                }, 300);
+            }
+        }
+
+        // ========== 知识库标签 ==========
+        document.querySelectorAll('.kb-tag').forEach(tag => {
+            tag.addEventListener('click', () => {
+                document.querySelectorAll('.kb-tag').forEach(t => t.classList.remove('active'));
+                tag.classList.add('active');
+            });
+        });
+
+        // ========== 副驾内容随视图联动 ==========
+        const copilotMessages = {
+            workbench: '早上好！检测到你有2项紧急待办和1个数据阻塞问题，需要我帮你处理吗？',
+            cockpit: '你的周报数据依赖阻塞，运营部承诺17:00前给。是否需要我帮你催一下？',
+            cockpit_leader: '检测到3个异常指标，客户流失率最需关注。A项目缺人是根本原因，需要模拟调配方案吗？',
+            meeting: '正在记录会议要点… Q2路线讨论中，已记录4个提案'
+        };
+
+        const quickActionBtns = {
+            workbench: ['催运营部', '找替代方案', '依赖图'],
+            cockpit: ['催运营部', '找替代方案', '依赖图'],
+            cockpit_leader: ['分析流失原因', '模拟调配', '查看招聘'],
+            meeting: ['生成会议纪要', '总结提案', '添加议程']
+        };
+
+        function updateCopilotContent(view) {
+            const msgEl = document.getElementById('copilotMessage');
+            const actionsEl = document.getElementById('quickActions');
+            
+            let message = copilotMessages[view] || copilotMessages.workbench;
+            let actions = quickActionBtns[view] || quickActionBtns.workbench;
+            
+            // 如果是领导视图
+            if (view === 'cockpit' && isLeaderView) {
+                message = copilotMessages.cockpit_leader;
+                actions = quickActionBtns.cockpit_leader;
+            }
+            
+            msgEl.textContent = message;
+            actionsEl.innerHTML = actions.map(a => 
+                `<button class="quick-btn" onclick="sendQuickCmd('${a}')">${a}</button>`
+            ).join('');
+            
+            // 更新快捷提示
+            updateInputPrompts(view);
+        }
+
+        function updateInputPrompts(view) {
+            const prompts = document.getElementById('inputPrompts');
+            const defaultPrompts = ['催一下运营部数据', '帮我请假', '生成周报'];
+            
+            let chips = defaultPrompts;
+            if (view === 'cockpit') {
+                chips = ['催运营部', '找替代方案', '查看团队'];
+            } else if (view === 'cockpit_leader') {
+                chips = ['分析流失', '模拟调配', '查看招聘'];
+            } else if (view === 'meeting') {
+                chips = ['生成纪要', '总结要点', '添加备忘'];
+            }
+            
+            prompts.innerHTML = chips.map(p => 
+                `<span class="prompt-chip" onclick="fillPrompt('${p}')">${p}</span>`
+            ).join('');
+        }
+
+        // ========== 角色切换 ==========
+        let isLeaderView = false;
+        const roleToggle = document.getElementById('roleToggle');
+        const employeeView = document.getElementById('employeeView');
+        const leaderView = document.getElementById('leaderView');
+        const depthIndicator = document.getElementById('depthIndicator');
+
+        roleToggle.addEventListener('click', () => {
+            isLeaderView = !isLeaderView;
+            roleToggle.classList.toggle('active', isLeaderView);
+            
+            employeeView.style.display = isLeaderView ? 'none' : 'block';
+            leaderView.style.display = isLeaderView ? 'block' : 'none';
+            
+            // 更新面包屑
+            updateBreadcrumb();
+            
+            // 更新副驾
+            updateCopilotContent('cockpit');
+        });
+
+        // ========== 面包屑 & 缩放深度 ==========
+        const breadcrumbItems = document.querySelectorAll('.breadcrumb-item');
+        
+        function updateBreadcrumb() {
+            const hiddenItems = document.querySelectorAll('.breadcrumb-hidden');
+            const seps = document.querySelectorAll('.breadcrumb-sep');
+            
+            if (isLeaderView) {
+                // 领导视图：显示4级
+                hiddenItems.forEach(item => item.classList.remove('breadcrumb-hidden'));
+                seps.forEach(sep => sep.classList.remove('breadcrumb-hidden'));
+                depthIndicator.textContent = '4级深度';
+            } else {
+                // 员工视图：只显示2级
+                hiddenItems.forEach(item => item.classList.add('breadcrumb-hidden'));
+                document.querySelectorAll('.breadcrumb-sep').forEach((sep, i) => {
+                    if (i >= 1) sep.classList.add('breadcrumb-hidden');
+                });
+                depthIndicator.textContent = '2级深度';
+            }
+            
+            // 重置缩放视图
+            document.querySelectorAll('.zoom-view').forEach(v => v.classList.remove('active'));
+        }
+
+        breadcrumbItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const depth = parseInt(item.dataset.depth);
+                
+                // 高亮当前
+                breadcrumbItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                
+                // 显示对应缩放视图
+                document.querySelectorAll('.zoom-view').forEach(v => v.classList.remove('active'));
+                
+                if (isLeaderView) {
+                    if (depth === 3) {
+                        document.getElementById('zoomLevel2').classList.add('active');
+                    } else if (depth === 4) {
+                        document.getElementById('zoomLevel3').classList.add('active');
+                    }
+                }
+            });
+        });
+
+        // ========== 团队卡片点击缩放 ==========
+        function zoomTo(team) {
+            if (!isLeaderView) return;
+            
+            if (team === 'tech') {
+                document.getElementById('zoomLevel2').classList.add('active');
+                breadcrumbItems.forEach(i => i.classList.remove('active'));
+                document.querySelector('[data-depth="3"]').classList.add('active');
+            }
+        }
+
+        // ========== Tab切换 ==========
+        const tabs = document.querySelectorAll('.assistant-tab');
+        const tabContents = document.querySelectorAll('.assistant-tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.dataset.tab;
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                tabContents.forEach(c => c.classList.remove('active'));
+                document.getElementById(`tab-${tabId}`).classList.add('active');
+            });
+        });
+
+        // ========== 副驾消息 ==========
+        function sendQuickCmd(cmd) {
+            const msgEl = document.getElementById('copilotMessage');
+            const responses = {
+                '催运营部': '好的，已向运营部刘晓发送催促消息，预计30分钟内回复。',
+                '找替代方案': '正在分析项目X的资源情况… 找到2个可行方案：1)从后端组调配1人 2)外包前端模块',
+                '依赖图': '已生成依赖链路图，主要阻塞点：运营部数据 → 周报 → 技术部汇报',
+                '分析流失原因': '华东区流失分析：67%因交付延期，23%因价格因素，10%其他。核心问题是A项目延期。',
+                '模拟调配': '方案A：调配后端2人支援前端 → A项目提前5天，但后端项目延期3天',
+                '查看招聘': '前端岗位：面试中2人，预计下周offer。另有1人待面试。'
+            };
+            
+            msgEl.textContent = responses[cmd] || '收到指令，正在处理…';
+        }
+
+        function fillPrompt(text) {
+            document.getElementById('msgInput').value = text;
+            document.getElementById('msgInput').focus();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('msgInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            
+            const msgEl = document.getElementById('copilotMessage');
+            msgEl.textContent = `收到：「${msg}」\n正在处理中…`;
+            input.value = '';
+        }
+
+        // ========== 时间选择 ==========
+        const timeBtns = document.querySelectorAll('.time-btn');
+        timeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                timeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // ========== textarea自动高度 ==========
+        const msgInput = document.getElementById('msgInput');
+        msgInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 80) + 'px';
+        });
+
+        // ========== 意图执行 ==========
+        function executeIntent() {
+            const input = document.getElementById('intentInput');
+            const cmd = input.value.trim();
+            if (!cmd) return;
+            // 简单演示：在副驾消息区显示处理状态
+            const msgEl = document.getElementById('copilotMessage');
+            if (msgEl) {
+                msgEl.textContent = '正在处理：「' + cmd + '」…';
+            }
+            input.value = '';
+            // 关闭建议下拉
+            const suggestions = document.getElementById('intentSuggestions');
+            if (suggestions) suggestions.classList.remove('active');
+        }
+
+        // ========== 键盘快捷键 ==========
+        document.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('intentInput').focus();
+            }
+        });
+
+        // 点击意图栏按钮聚焦
+        document.querySelector('.kbd').parentElement.addEventListener('click', () => {
+            document.getElementById('intentInput').focus();
+        });
+
+        // ========== 意图指令栏填入函数 ==========
+        function fillIntentInput(text) {
+            const intentInput = document.getElementById('intentInput');
+            intentInput.value = text;
+            intentInput.focus();
+            // 隐藏下拉建议
+            document.getElementById('intentSuggestions').classList.remove('active');
+        }
+
+        // ========== 下拉建议数据 ==========
+        const intentSuggestions = [
+            { text: '帮我做一份PPT', icon: '📊', tag: 'PPT生成' },
+            { text: '生成周报', icon: '📝', tag: '报告生成' },
+            { text: '翻译这段文字', icon: '🌐', tag: '翻译' },
+            { text: '分析数据趋势', icon: '📈', tag: '数据分析' },
+            { text: '写一封邮件', icon: '✉️', tag: '邮件撰写' },
+            { text: '总结会议内容', icon: '📋', tag: '会议纪要' },
+            { text: '做SWOT分析', icon: '💡', tag: '创意辅助' },
+            { text: '帮我请假', icon: '✅', tag: '流程自动化' },
+            { text: '查找相关文档', icon: '🔍', tag: '知识检索' },
+            { text: '对比两个方案', icon: '⚖️', tag: '方案对比' }
+        ];
+
+        // ========== 下拉建议渲染 ==========
+        function renderSuggestions(query) {
+            const container = document.getElementById('intentSuggestions');
+            if (!query || query.length < 1) {
+                container.classList.remove('active');
+                return;
+            }
+
+            // 过滤匹配的建议
+            const filtered = intentSuggestions.filter(s => 
+                s.text.includes(query) || s.tag.includes(query)
+            );
+
+            if (filtered.length === 0) {
+                container.classList.remove('active');
+                return;
+            }
+
+            container.innerHTML = filtered.map(s => {
+                // 高亮匹配文字
+                const highlightedText = s.text.replace(
+                    new RegExp(`(${query})`, 'g'),
+                    '<em>$1</em>'
+                );
+                return `
+                    <div class="suggestion-item" onclick="fillIntentInput('${s.text}')">
+                        <span class="suggestion-icon">${s.icon}</span>
+                        <span class="suggestion-text">${highlightedText}</span>
+                        <span class="suggestion-tag">${s.tag}</span>
+                    </div>
+                `;
+            }).join('');
+
+            container.classList.add('active');
+        }
+
+        // ========== 下拉建议事件监听 ==========
+        const intentInputEl = document.getElementById('intentInput');
+        intentInputEl.addEventListener('input', function() {
+            renderSuggestions(this.value.trim());
+        });
+
+        intentInputEl.addEventListener('focus', function() {
+            if (this.value.trim().length >= 1) {
+                renderSuggestions(this.value.trim());
+            }
+        });
+
+        intentInputEl.addEventListener('blur', function() {
+            // 延迟隐藏，允许点击建议项
+            setTimeout(() => {
+                document.getElementById('intentSuggestions').classList.remove('active');
+            }, 200);
+        });
+
+        intentInputEl.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.getElementById('intentSuggestions').classList.remove('active');
+            }
+        });
+
+        // ========== 新手引导功能 ==========
+        function initOnboarding() {
+            const dismissed = localStorage.getItem('ework_onboarding_dismissed');
+            if (dismissed === 'true') {
+                document.getElementById('onboardingCard').style.display = 'none';
+            }
+        }
+
+        function dismissOnboarding() {
+            document.getElementById('onboardingCard').style.display = 'none';
+            localStorage.setItem('ework_onboarding_dismissed', 'true');
+        }
+
+        // 意图栏回车执行
+        const intentInput = document.getElementById('intentInput');
+        if (intentInput) {
+            intentInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    executeIntent();
+                }
+            });
+        }
+
+        // ========== 初始化 ==========
+        updateBreadcrumb();
+        updateCopilotContent('workbench');
+        initOnboarding();
+    </script>
+
+
+</body></html>
